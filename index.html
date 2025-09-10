@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StayFinder - Your Ultimate Hotel Booking Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #111827; /* Tailwind's gray-900 */
+        color: #e5e7eb; /* Tailwind's gray-200 */
+      }
+      .rating-star {
+        color: #f59e0b; /* Tailwind's amber-500 */
+      }
+      .heart-icon {
+        transition: color 0.2s ease-in-out, transform 0.2s ease-in-out;
+      }
+      .heart-icon.favorited {
+        color: #ef4444; /* Tailwind's red-500 */
+        transform: scale(1.1);
+      }
+      /* Custom scrollbar for better aesthetics in dark mode */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1f2937; /* gray-800 */
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #4b5563; /* gray-600 */
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #6b7280; /* gray-500 */
+      }
+    </style>
+  </head>
+  <body class="antialiased">
+    <!-- Header -->
+    <header class="bg-gray-800 border-b border-gray-700 sticky top-0 z-50">
+      <nav
+        class="container mx-auto px-4 lg:px-8 py-4 flex justify-between items-center"
+      >
+        <div class="flex items-center space-x-2">
+          <i class="fas fa-hotel text-2xl text-red-500"></i>
+          <h1 class="text-2xl font-bold text-white">StayFinder</h1>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div class="hidden md:flex items-center space-x-4">
+            <a href="#" class="text-gray-300 hover:text-red-500 font-medium"
+              >Home</a
+            >
+            <a href="#" class="text-gray-300 hover:text-red-500 font-medium"
+              >About</a
+            >
+            <a href="#" class="text-gray-300 hover:text-red-500 font-medium"
+              >Contact</a
+            >
+          </div>
+          <div class="flex items-center">
+            <span class="text-sm font-medium text-gray-300 mr-2">Role:</span>
+            <select
+              id="role-switcher"
+              class="rounded-md bg-gray-700 border-gray-600 text-white shadow-sm focus:border-red-500 focus:ring-red-500 text-sm"
+            >
+              <option value="guest">Guest</option>
+              <option value="manager">Hotel Manager</option>
+            </select>
+          </div>
+          <!-- Mobile Hamburger Button -->
+          <div class="md:hidden flex items-center">
+            <button
+              id="mobile-menu-button"
+              class="text-white focus:outline-none"
+            >
+              <i class="fas fa-bars text-xl"></i>
+            </button>
+          </div>
+        </div>
+      </nav>
+      <!-- Mobile Menu Dropdown -->
+      <div
+        id="mobile-menu"
+        class="hidden md:hidden bg-gray-800 border-t border-gray-700"
+      >
+        <a
+          href="#"
+          class="block text-gray-300 hover:bg-gray-700 hover:text-white px-4 py-3 font-medium"
+          >Home</a
+        >
+        <a
+          href="#"
+          class="block text-gray-300 hover:bg-gray-700 hover:text-white px-4 py-3 font-medium"
+          >About</a
+        >
+        <a
+          href="#"
+          class="block text-gray-300 hover:bg-gray-700 hover:text-white px-4 py-3 font-medium"
+          >Contact</a
+        >
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4 lg:p-8">
+      <!-- Search and Filters -->
+      <div
+        class="bg-gray-800 p-6 rounded-xl shadow-lg mb-8 border border-gray-700"
+      >
+        <h2 class="text-xl font-semibold text-white mb-4">
+          Find your perfect stay
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search by hotel name or city..."
+            class="w-full px-4 py-2 bg-gray-700 border border-gray-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 placeholder-gray-400"
+          />
+          <input
+            type="date"
+            id="check-in"
+            class="w-full px-4 py-2 bg-gray-700 border border-gray-600 text-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+          />
+          <input
+            type="date"
+            id="check-out"
+            class="w-full px-4 py-2 bg-gray-700 border border-gray-600 text-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+          />
+          <button
+            id="search-button"
+            class="w-full bg-red-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-red-700 transition-colors"
+          >
+            <i class="fas fa-search mr-2"></i>Search
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <button
+            id="near-me-btn"
+            class="flex items-center px-4 py-2 bg-red-900/50 text-red-300 rounded-full text-sm font-semibold hover:bg-red-900/70"
+          >
+            <i class="fas fa-location-arrow mr-2"></i>Near Me
+          </button>
+          <div class="flex items-center">
+            <input
+              type="checkbox"
+              id="available-filter"
+              class="h-4 w-4 rounded border-gray-500 bg-gray-700 text-red-600 focus:ring-red-500"
+            />
+            <label
+              for="available-filter"
+              class="ml-2 block text-sm text-gray-300"
+              >Only Show Available</label
+            >
+          </div>
+          <div class="flex items-center">
+            <input
+              type="checkbox"
+              id="favorites-filter"
+              class="h-4 w-4 rounded border-gray-500 bg-gray-700 text-red-600 focus:ring-red-500"
+            />
+            <label
+              for="favorites-filter"
+              class="ml-2 block text-sm text-gray-300"
+              >My Favorites</label
+            >
+          </div>
+          <div class="relative">
+            <button
+              id="advanced-filter-btn"
+              class="flex items-center px-4 py-2 bg-gray-700 text-gray-200 rounded-full text-sm font-semibold hover:bg-gray-600"
+            >
+              <i class="fas fa-sliders-h mr-2"></i>Filters
+            </button>
+            <!-- Advanced Filters Dropdown -->
+            <div
+              id="advanced-filters"
+              class="hidden absolute top-full mt-2 w-72 bg-gray-800 rounded-lg shadow-xl p-4 z-40 border border-gray-700"
+            >
+              <h4 class="font-semibold mb-2 text-white">Advanced Filters</h4>
+              <div class="mb-4">
+                <label
+                  for="price-range"
+                  class="block text-sm font-medium text-gray-300"
+                  >Price Range: ₹<span id="price-value">40000</span></label
+                >
+                <input
+                  type="range"
+                  id="price-range"
+                  min="4000"
+                  max="40000"
+                  value="40000"
+                  class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+                />
+              </div>
+              <div>
+                <label
+                  for="rating-filter"
+                  class="block text-sm font-medium text-gray-300"
+                  >Minimum Rating: <span id="rating-value">3</span> ★</label
+                >
+                <input
+                  type="range"
+                  id="rating-filter"
+                  min="1"
+                  max="5"
+                  step="0.5"
+                  value="3"
+                  class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Section -->
+      <div id="compare-section-container" class="mb-8"></div>
+
+      <!-- Hotel Listings -->
+      <div id="hotel-listings-container">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-2xl font-bold text-white">Featured Stays</h3>
+          <span
+            id="hotel-count"
+            class="text-sm font-medium text-gray-400"
+          ></span>
+        </div>
+        <div
+          id="hotel-listings"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
+        >
+          <!-- Hotel cards will be injected here by JavaScript -->
+        </div>
+        <div id="loader" class="hidden text-center py-10">
+          <div
+            class="loader ease-linear rounded-full border-8 border-t-8 border-gray-200 h-32 w-32 mx-auto"
+          ></div>
+          <p class="mt-4 text-gray-600">Finding hotels...</p>
+        </div>
+        <div id="no-results" class="hidden text-center py-10">
+          <i class="fas fa-bed text-6xl text-gray-600"></i>
+          <p class="mt-4 text-xl text-gray-300 font-semibold">
+            No Hotels Found
+          </p>
+          <p class="text-gray-400">Try adjusting your search or filters.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900/50 text-gray-300 mt-12">
+      <div class="container mx-auto px-8 py-6 text-center">
+        <p>&copy; 2025 StayFinder. All rights reserved.</p>
+        <p class="text-sm text-gray-400">
+          Your one-stop platform for the best hotel deals.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // --- DATA ---
+        const hotelsData = [
+          {
+            id: 1,
+            name: "Grand Hyatt",
+            city: "New York",
+            price: 23200,
+            rating: 4.7,
+            available: true,
+            isFavorite: false,
+            img: "https://placehold.co/400x300/3B82F6/FFFFFF?text=Grand+Hyatt",
+            coords: { lat: 40.7128, lng: -74.006 },
+          },
+          {
+            id: 2,
+            name: "The Peninsula",
+            city: "Paris",
+            price: 36000,
+            rating: 4.9,
+            available: false,
+            isFavorite: true,
+            img: "https://placehold.co/400x300/10B981/FFFFFF?text=The+Peninsula",
+            coords: { lat: 48.8566, lng: 2.3522 },
+          },
+          {
+            id: 3,
+            name: "Ritz-Carlton",
+            city: "Tokyo",
+            price: 30400,
+            rating: 4.8,
+            available: true,
+            isFavorite: false,
+            img: "https://placehold.co/400x300/F59E0B/FFFFFF?text=Ritz-Carlton",
+            coords: { lat: 35.6895, lng: 139.6917 },
+          },
+          {
+            id: 4,
+            name: "Savoy Hotel",
+            city: "London",
+            price: 25600,
+            rating: 4.5,
+            available: true,
+            isFavorite: false,
+            img: "https://placehold.co/400x300/EF4444/FFFFFF?text=Savoy+Hotel",
+            coords: { lat: 51.5074, lng: -0.1278 },
+          },
+          {
+            id: 5,
+            name: "Burj Al Arab",
+            city: "Dubai",
+            price: 38400,
+            rating: 5.0,
+            available: true,
+            isFavorite: false,
+            img: "https://placehold.co/400x300/8B5CF6/FFFFFF?text=Burj+Al+Arab",
+            coords: { lat: 25.2048, lng: 55.2708 },
+          },
+          {
+            id: 6,
+            name: "Marina Bay Sands",
+            city: "Singapore",
+            price: 28000,
+            rating: 4.8,
+            available: false,
+            isFavorite: true,
+            img: "https://placehold.co/400x300/34D399/FFFFFF?text=Marina+Bay",
+            coords: { lat: 1.3521, lng: 103.8198 },
+          },
+          {
+            id: 7,
+            name: "Taj Lake Palace",
+            city: "Udaipur",
+            price: 20000,
+            rating: 4.9,
+            available: true,
+            isFavorite: false,
+            img: "https://placehold.co/400x300/6366F1/FFFFFF?text=Taj+Palace",
+            coords: { lat: 24.5854, lng: 73.7125 },
+          },
+          {
+            id: 8,
+            name: "The Plaza",
+            city: "New York",
+            price: 32800,
+            rating: 4.7,
+            available: true,
+            isFavorite: false,
+            img: "https://placehold.co/400x300/F472B6/FFFFFF?text=The+Plaza",
+            coords: { lat: 40.7645, lng: -73.9745 },
+          },
+          {
+            id: 9,
+            name: "The Westin Ahmedabad",
+            city: "Ahmedabad",
+            price: 12000,
+            rating: 4.5,
+            available: true,
+            isFavorite: false,
+            img: "https://placehold.co/400x300/22C55E/FFFFFF?text=Westin",
+            coords: { lat: 23.0225, lng: 72.5714 },
+          },
+          {
+            id: 10,
+            name: "Hyatt Regency Ahmedabad",
+            city: "Ahmedabad",
+            price: 9600,
+            rating: 4.5,
+            available: true,
+            isFavorite: false,
+            img: "https://placehold.co/400x300/0EA5E9/FFFFFF?text=Hyatt",
+            coords: { lat: 23.0333, lng: 72.5484 },
+          },
+          {
+            id: 11,
+            name: "Hotel Silver Cloud",
+            city: "Ahmedabad",
+            price: 4200,
+            rating: 4.2,
+            available: true,
+            isFavorite: false,
+            img: "https://placehold.co/400x300/7C3AED/FFFFFF?text=Silver+Cloud",
+            coords: { lat: 23.038, lng: 72.5597 },
+          },
+          {
+            id: 12,
+            name: "The Fern Residency",
+            city: "Gandhinagar",
+            price: 4800,
+            rating: 4.4,
+            available: true,
+            isFavorite: false,
+            img: "https://placehold.co/400x300/D97706/FFFFFF?text=The+Fern",
+            coords: { lat: 23.2238, lng: 72.6499 },
+          },
+          {
+            id: 13,
+            name: "Lemon Tree Premier",
+            city: "Ahmedabad",
+            price: 4950,
+            rating: 4.3,
+            available: false,
+            isFavorite: false,
+            img: "https://placehold.co/400x300/16A34A/FFFFFF?text=Lemon+Tree",
+            coords: { lat: 23.0129, lng: 72.5285 },
+          },
+        ];
+
+        let currentUserRole = "guest";
+        let hotelsToCompare = [];
+
+        // --- DOM ELEMENTS ---
+        const hotelListingsEl = document.getElementById("hotel-listings");
+        const loaderEl = document.getElementById("loader");
+        const noResultsEl = document.getElementById("no-results");
+        const roleSwitcher = document.getElementById("role-switcher");
+        const searchInput = document.getElementById("search-input");
+        const availableFilter = document.getElementById("available-filter");
+        const favoritesFilter = document.getElementById("favorites-filter");
+        const hotelCountEl = document.getElementById("hotel-count");
+        const priceRange = document.getElementById("price-range");
+        const priceValue = document.getElementById("price-value");
+        const ratingFilter = document.getElementById("rating-filter");
+        const ratingValue = document.getElementById("rating-value");
+        const advancedFilterBtn = document.getElementById(
+          "advanced-filter-btn"
+        );
+        const advancedFilters = document.getElementById("advanced-filters");
+        const nearMeBtn = document.getElementById("near-me-btn");
+        const compareContainer = document.getElementById(
+          "compare-section-container"
+        );
+        const searchButton = document.getElementById("search-button");
+        const mobileMenuButton = document.getElementById("mobile-menu-button");
+        const mobileMenu = document.getElementById("mobile-menu");
+
+        // --- FUNCTIONS ---
+
+        const renderStars = (rating) => {
+          let stars = "";
+          const fullStars = Math.floor(rating);
+          const halfStar = rating % 1 !== 0;
+          for (let i = 0; i < fullStars; i++) {
+            stars += '<i class="fas fa-star rating-star"></i>';
+          }
+          if (halfStar) {
+            stars += '<i class="fas fa-star-half-alt rating-star"></i>';
+          }
+          const emptyStars = 5 - Math.ceil(rating);
+          for (let i = 0; i < emptyStars; i++) {
+            stars += '<i class="far fa-star text-gray-300"></i>';
+          }
+          return stars;
+        };
+
+        const renderHotelCard = (hotel) => {
+          const actionButton =
+            currentUserRole === "guest"
+              ? `<button class="w-full bg-red-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">Book Now</button>`
+              : `<button class="w-full bg-rose-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-rose-700 transition-colors">Manage Hotel</button>`;
+
+          const availabilityBadge = hotel.available
+            ? `<span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full">Available</span>`
+            : `<span class="bg-red-900 text-red-300 text-xs font-medium px-2.5 py-0.5 rounded-full">Booked</span>`;
+
+          return `
+                    <div class="bg-gray-800 rounded-xl shadow-lg border border-gray-700 overflow-hidden transform hover:-translate-y-2 transition-transform duration-300 group">
+                        <div class="relative">
+                            <img class="w-full h-48 object-cover" src="${
+                              hotel.img
+                            }" alt="${hotel.name}">
+                            <div class="absolute top-3 right-3 bg-gray-700 p-2 rounded-full cursor-pointer" onclick="toggleFavorite(${
+                              hotel.id
+                            })">
+                                <i id="heart-${
+                                  hotel.id
+                                }" class="fas fa-heart text-xl heart-icon ${
+            hotel.isFavorite ? "favorited" : "text-gray-500"
+          }"></i>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-sm font-semibold text-red-500">${
+                                      hotel.city
+                                    }</p>
+                                    <h4 class="text-lg font-bold text-white mt-1">${
+                                      hotel.name
+                                    }</h4>
+                                </div>
+                                ${availabilityBadge}
+                            </div>
+                            <div class="flex items-center my-3">
+                                <div class="flex items-center" id="rating-${
+                                  hotel.id
+                                }">${renderStars(hotel.rating)}</div>
+                                <span class="ml-2 text-sm text-gray-400 font-semibold">${hotel.rating.toFixed(
+                                  1
+                                )}</span>
+                            </div>
+                            <p class="text-2xl font-bold text-white">₹${hotel.price.toLocaleString(
+                              "en-IN"
+                            )} <span class="text-base font-normal text-gray-400">/ night</span></p>
+                            <div class="mt-4">
+                                ${actionButton}
+                            </div>
+                            <div class="mt-4 flex items-center">
+                                <input type="checkbox" id="compare-${
+                                  hotel.id
+                                }" data-id="${
+            hotel.id
+          }" class="h-4 w-4 rounded border-gray-500 bg-gray-700 text-red-600 focus:ring-red-500 compare-checkbox">
+                                <label for="compare-${
+                                  hotel.id
+                                }" class="ml-2 text-sm text-gray-300">Compare</label>
+                            </div>
+                        </div>
+                    </div>
+                `;
+        };
+
+        const renderHotels = (hotels) => {
+          loaderEl.classList.remove("hidden");
+          noResultsEl.classList.add("hidden");
+          hotelListingsEl.innerHTML = "";
+
+          setTimeout(() => {
+            // Simulate network latency
+            loaderEl.classList.add("hidden");
+            if (hotels.length === 0) {
+              noResultsEl.classList.remove("hidden");
+              hotelCountEl.textContent = "0 hotels found";
+              return;
+            }
+            hotelListingsEl.innerHTML = hotels.map(renderHotelCard).join("");
+            hotelCountEl.textContent = `${hotels.length} hotels found`;
+
+            // Re-attach listeners for compare checkboxes
+            document
+              .querySelectorAll(".compare-checkbox")
+              .forEach((checkbox) => {
+                checkbox.addEventListener("change", handleCompareChange);
+              });
+          }, 500);
+        };
+
+        const applyFilters = () => {
+          const searchTerm = searchInput.value.toLowerCase();
+          const showAvailable = availableFilter.checked;
+          const showFavorites = favoritesFilter.checked;
+          const maxPrice = parseInt(priceRange.value);
+          const minRating = parseFloat(ratingFilter.value);
+
+          let filteredHotels = hotelsData.filter((hotel) => {
+            const nameMatch = hotel.name.toLowerCase().includes(searchTerm);
+            const cityMatch = hotel.city.toLowerCase().includes(searchTerm);
+            const priceMatch = hotel.price <= maxPrice;
+            const ratingMatch = hotel.rating >= minRating;
+            const availabilityMatch = !showAvailable || hotel.available;
+            const favoriteMatch = !showFavorites || hotel.isFavorite;
+
+            return (
+              (nameMatch || cityMatch) &&
+              priceMatch &&
+              ratingMatch &&
+              availabilityMatch &&
+              favoriteMatch
+            );
+          });
+
+          renderHotels(filteredHotels);
+        };
+
+        const handleRoleChange = (event) => {
+          currentUserRole = event.target.value;
+          applyFilters(); // Re-render hotels to show correct buttons
+        };
+
+        window.toggleFavorite = (id) => {
+          const hotel = hotelsData.find((h) => h.id === id);
+          if (hotel) {
+            hotel.isFavorite = !hotel.isFavorite;
+            const heartIcon = document.getElementById(`heart-${id}`);
+            heartIcon.classList.toggle("favorited", hotel.isFavorite);
+            heartIcon.classList.toggle("text-gray-500", !hotel.isFavorite);
+            if (favoritesFilter.checked) applyFilters();
+          }
+        };
+
+        // --- Simulate Real-time Rating Updates ---
+        setInterval(() => {
+          const randomHotelIndex = Math.floor(
+            Math.random() * hotelsData.length
+          );
+          const hotel = hotelsData[randomHotelIndex];
+          const change = Math.random() > 0.5 ? 0.1 : -0.1;
+          let newRating = hotel.rating + change;
+          newRating = Math.max(3.5, Math.min(5.0, newRating)); // Keep rating between 3.5 and 5.0
+          hotel.rating = newRating;
+
+          const ratingEl = document.getElementById(`rating-${hotel.id}`);
+          if (ratingEl) {
+            ratingEl.parentElement.querySelector("span").textContent =
+              hotel.rating.toFixed(1);
+            ratingEl.innerHTML = renderStars(hotel.rating);
+          }
+        }, 3000);
+
+        // --- Near Me Functionality ---
+        const findNearMe = () => {
+          // For demo purposes, we'll use a hardcoded user location (Ahmedabad)
+          // In a real app, you would use navigator.geolocation.getCurrentPosition
+          const userLocation = { lat: 23.0225, lng: 72.5714 };
+
+          loaderEl.classList.remove("hidden");
+          noResultsEl.classList.add("hidden");
+          hotelListingsEl.innerHTML = "";
+
+          setTimeout(() => {
+            const sortedHotels = [...hotelsData].sort((a, b) => {
+              const distA = getDistance(userLocation, a.coords);
+              const distB = getDistance(userLocation, b.coords);
+              return distA - distB;
+            });
+            renderHotels(sortedHotels);
+          }, 800);
+        };
+
+        // Haversine formula to calculate distance
+        const getDistance = (coords1, coords2) => {
+          const R = 6371; // Radius of the Earth in km
+          const dLat = ((coords2.lat - coords1.lat) * Math.PI) / 180;
+          const dLon = ((coords2.lng - coords1.lng) * Math.PI) / 180;
+          const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos((coords1.lat * Math.PI) / 180) *
+              Math.cos((coords2.lat * Math.PI) / 180) *
+              Math.sin(dLon / 2) *
+              Math.sin(dLon / 2);
+          const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+          return R * c; // Distance in km
+        };
+
+        // --- Comparison Functionality ---
+        const handleCompareChange = (e) => {
+          const hotelId = parseInt(e.target.dataset.id);
+          if (e.target.checked) {
+            if (hotelsToCompare.length < 3) {
+              hotelsToCompare.push(hotelId);
+            } else {
+              alert("You can only compare up to 3 hotels.");
+              e.target.checked = false;
+            }
+          } else {
+            hotelsToCompare = hotelsToCompare.filter((id) => id !== hotelId);
+          }
+          renderCompareSection();
+        };
+
+        const renderCompareSection = () => {
+          if (hotelsToCompare.length < 2) {
+            compareContainer.innerHTML = "";
+            return;
+          }
+
+          const hotels = hotelsToCompare.map((id) =>
+            hotelsData.find((h) => h.id === id)
+          );
+          const compareCards = hotels
+            .map(
+              (hotel) => `
+                    <div class="bg-gray-700 p-4 rounded-lg border border-gray-600 flex-1">
+                        <img src="${hotel.img}" alt="${
+                hotel.name
+              }" class="w-full h-32 object-cover rounded-md mb-3">
+                        <h4 class="font-bold text-lg text-white">${
+                          hotel.name
+                        }</h4>
+                        <p class="text-sm text-gray-400">${hotel.city}</p>
+                        <ul class="text-sm mt-3 space-y-1 text-gray-300">
+                            <li><strong>Price:</strong> ₹${hotel.price.toLocaleString(
+                              "en-IN"
+                            )}</li>
+                            <li><strong>Rating:</strong> ${hotel.rating.toFixed(
+                              1
+                            )} ${renderStars(hotel.rating)}</li>
+                            <li><strong>Status:</strong> ${
+                              hotel.available ? "Available" : "Booked"
+                            }</li>
+                        </ul>
+                    </div>
+                `
+            )
+            .join("");
+
+          compareContainer.innerHTML = `
+                    <div class="bg-gray-900/50 p-6 rounded-xl shadow-lg compare-section opacity-0 transform -translate-y-4 border border-gray-700">
+                        <h3 class="text-2xl font-bold text-white mb-4">Compare Hotels</h3>
+                        <div class="flex flex-col md:flex-row gap-4">
+                            ${compareCards}
+                        </div>
+                    </div>
+                `;
+          // Animate entrance
+          setTimeout(() => {
+            const section = compareContainer.querySelector(".compare-section");
+            if (section) {
+              section.classList.remove("opacity-0", "-translate-y-4");
+            }
+          }, 50);
+        };
+
+        // --- EVENT LISTENERS ---
+        mobileMenuButton.addEventListener("click", () => {
+          mobileMenu.classList.toggle("hidden");
+        });
+        roleSwitcher.addEventListener("change", handleRoleChange);
+        searchInput.addEventListener("input", applyFilters);
+        searchButton.addEventListener("click", applyFilters);
+        availableFilter.addEventListener("change", applyFilters);
+        favoritesFilter.addEventListener("change", applyFilters);
+        priceRange.addEventListener("input", (e) => {
+          priceValue.textContent = e.target.value;
+          applyFilters();
+        });
+        ratingFilter.addEventListener("input", (e) => {
+          ratingValue.textContent = e.target.value;
+          applyFilters();
+        });
+        nearMeBtn.addEventListener("click", findNearMe);
+        advancedFilterBtn.addEventListener("click", () => {
+          advancedFilters.classList.toggle("hidden");
+        });
+        // Close advanced filters if clicked outside
+        document.addEventListener("click", (e) => {
+          if (
+            !advancedFilterBtn.contains(e.target) &&
+            !advancedFilters.contains(e.target)
+          ) {
+            advancedFilters.classList.add("hidden");
+          }
+        });
+
+        // --- INITIAL RENDER ---
+        applyFilters();
+      });
+    </script>
+  </body>
+</html>
